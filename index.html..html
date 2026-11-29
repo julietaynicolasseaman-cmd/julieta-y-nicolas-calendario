@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff0f6">
+<title>Juli & Nicolás · Calendario de Adviento</title>
+<style>
+:root{--pink:#f6c8dc;--rose:#cf7398;--ink:#87566e;--lilac:#e9def8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff6fa,#f6efff,#fff9f1);font-family:system-ui,"Trebuchet MS",sans-serif;color:var(--ink)}
+main{width:min(900px,93%);margin:auto;padding:28px 0 50px;text-align:center}
+h1{font:clamp(2.4rem,8vw,4.2rem) Georgia,serif;color:var(--rose);margin:12px 0 4px}
+h1 small{display:block;font: .42em system-ui;color:#a78ac2;margin-top:8px}
+p{line-height:1.6}.pill{display:inline-block;background:white;border:1px solid var(--pink);border-radius:30px;padding:8px 15px;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;max-width:700px;margin:24px auto}
+.door{background:linear-gradient(145deg,#fff,#ffe8f1);border:1px solid #f0bfd3;border-radius:17px;padding:12px 4px;min-height:105px;color:#b9688c;box-shadow:0 5px 0 #f2cddd;cursor:pointer}
+.door .n{display:block;font: bold 1.8rem Georgia}.door .e{display:block;font-size:1.4rem;margin:4px}.door small{font-size:.7rem}
+.door.lock{background:#eee7f7;border-color:#d9cbea;box-shadow:0 5px 0 #ded4ed;color:#9c88b5;cursor:not-allowed}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:20px}
+button,.file-label{font:inherit}.btn,.file-label{border:0;border-radius:25px;padding:11px 17px;background:#d982a5;color:white;font-weight:700;cursor:pointer;display:inline-block}
+.btn.alt{background:#ac91ce}.btn.white{background:white;color:#a96586;border:1px solid #f0cada}
+#editor{display:none;text-align:left;background:white;border:1px solid #f0cada;border-radius:20px;padding:17px;margin:24px auto;max-width:720px}
+#editor.show{display:block}#editor h2{text-align:center;color:var(--rose);font-family:Georgia,serif}
+label{display:block;font-size:.84rem;font-weight:700;margin:10px 0 5px}
+input[type=text],textarea{width:100%;border:1px solid #e8cbd8;border-radius:10px;padding:10px;font:inherit;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.edit-photo{width:100%;max-height:240px;object-fit:contain;border-radius:13px;background:#fff5f9;margin-top:10px;display:none}
+.photo-hint{font-size:.78rem;color:#9d7c90}
+.modal{display:none;position:fixed;inset:0;background:#4c304877;z-index:5;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}.paper{position:relative;background:#fff8fb;border:2px solid var(--pink);border-radius:23px;padding:25px 20px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.close{position:absolute;right:10px;top:9px;border:0;border-radius:50%;background:#f9e1eb;color:#9c5f7d;width:34px;height:34px;font-size:1.2rem}
+.paper h2{color:var(--rose);font:1.8rem Georgia,serif}.paper img{width:100%;max-height:330px;object-fit:contain;border-radius:14px;margin:8px 0;background:#fff0f6}
+.paper p{white-space:pre-wrap}.sig{font:italic 1rem Georgia;color:#c77b9a}
+.status{text-align:center;font-size:.82rem;min-height:20px;margin-top:10px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(3,1fr);gap:9px}.door{min-height:95px}#editor{padding:13px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="pill">🎀 UN DETALLITO PARA TI 🎀</div>
+ <h1>Juli & Nicolás<small>nuestro calendario de adviento</small></h1>
+ <p>24 días, 24 sorpresitas y recuerdos para compartir. Abre una ventanita cada día. 💗</p>
+ <div class="pill" id="progress">0 de 24 sorpresas descubiertas</div>
+ <section class="grid" id="calendar"></section>
+ <div class="actions">
+  <button class="btn alt" id="editToggle">✏️ Personalizar y agregar fotos</button>
+  <button class="btn white" id="testToggle">🔓 Probar los 24 días</button>
+ </div>
+ <section id="editor">
+  <h2>🎀 Edita tus sorpresitas</h2>
+  <p class="photo-hint">Elige un día, escribe tu mensaje y toca «Agregar foto» para escoger una imagen de la galería de tu iPhone. La foto se incluirá en el HTML que descargues.</p>
+  <label for="daySelect">Día que quieres editar</label>
+  <select id="daySelect" style="width:100%;padding:10px;border:1px solid #e8cbd8;border-radius:10px;color:#87566e;background:white"></select>
+  <label for="emoji">Emoji</label><input id="emoji" type="text" maxlength="8">
+  <label for="title">Título de la sorpresa</label><input id="title" type="text" maxlength="70">
+  <label for="message">Tu mensaje, premio o actividad</label><textarea id="message"></textarea>
+  <label>Foto de este día</label>
+  <label class="file-label" for="photoInput">📸 Agregar foto desde mi galería</label>
+  <input id="photoInput" type="file" accept="image/*" hidden>
+  <img id="editPreview" class="edit-photo" alt="Vista previa de la foto elegida">
+  <div class="actions">
+   <button class="btn white" id="removePhoto">Quitar foto</button>
+   <button class="btn" id="saveDay">Guardar este día</button>
+  </div>
+  <div class="actions">
+   <button class="btn alt" id="export">📥 Descargar calendario personalizado</button>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+ </section>
+ <p class="photo-hint">Hecho con mucho cariño, de Juli para Nicolás. ♡</p>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+ <div class="paper">
+  <button class="close" id="close">×</button>
+  <div id="modalEmoji" style="font-size:2.3rem">💌</div>
+  <h2 id="modalTitle"></h2>
+  <img id="modalPhoto" alt="Foto de la sorpresa" style="display:none">
+  <p id="modalMessage"></p>
+  <div class="sig">— Juli ♡</div>
+ </div>
+</div>
+<script>
+const ORIGINAL = [
+["💌","Una cartita","Nicolás, quería recordarte que eres una personita muy especial para mí. Gracias por cada risa, cada abrazo y cada momento bonito. 💗",""],
+["🍬","Premio dulce","¡Vale por tu dulce favorito! Elige cuál quieres y lo compartimos juntitos. 🍭",""],
+["🎵","Nuestra canción","Hoy toca escuchar una canción que nos recuerde a nosotros. 🎶",""],
+["🧸","Abrazo extra","Canjeable por un abrazo larguito la próxima vez que nos veamos. 🤍",""],
+["📸","Un recuerdo","Elijamos una de nuestras fotos favoritas y contemos qué pasó ese día. 📷",""],
+["⭐","Tres cosas","Dime tres cosas que te hayan hecho feliz esta semana. ✨",""],
+["🍿","Noche de película","¡Tú eliges la película! 🍿",""],
+["💗","Una razón","Me encanta poder compartir mis días contigo.",""],
+["🎨","Mini desafío","Hagamos un dibujo del otro. ¡El más chistoso gana! 🖍️",""],
+["☁️","Un deseo","Deseo que sigamos creciendo y creando recuerdos bonitos. ☁️",""],
+["🍓","Premio sorpresa","¡Vale por elegir una merienda para compartir! 🍓",""],
+["💬","Pregunta bonita","¿Cuál ha sido uno de tus momentos favoritos conmigo? 💞",""],
+["🎮","Día de juego","Elige un juego para jugar juntos. ¡Hoy la misión es pasarlo bien!",""],
+["🌷","Un cumplido","Me encanta tu forma de ser y esas pequeñas cosas que te hacen ser tú. 🌷",""],
+["📝","Lista de planes","Hagamos una lista de cinco cosas que nos gustaría hacer juntos.",""],
+["🍪","Algo rico","Vale por preparar o elegir algo rico para comer juntos. 🍪",""],
+["🌙","Cita tranquila","Un ratito para conversar y disfrutar de estar juntos. 🌙",""],
+["💝","Un gracias","Gracias por compartir tus días conmigo. Lo valoro muchísimo.",""],
+["🧩","Adivinanza","Adivina qué recuerdo nuestro estoy pensando. 😋",""],
+["🎀","Premio a elección","Hoy tú eliges: canción, película o juego. 🎀",""],
+["💌","Mensaje secreto","Eres una persona muy importante para mí. 💗",""],
+["☕","Pausa juntitos","Tomémonos un ratito para nosotros, sin apuros. 🤍",""],
+["🎄","Ya casi Navidad","¿Qué tradición navideña te gustaría compartir conmigo? 🎄",""],
+["❤️","Mi regalo final","Gracias por estos momentos y por ser parte de mi vida. Te quiero muchísimo. Feliz Navidad. ❤️",""]
+];
+/*CUSTOM_DATA_START*/
+let surprises = ORIGINAL.map(x=>[...x]);
+/*CUSTOM_DATA_END*/
+let testMode=true, opened=new Set(), current=0;
+const $=id=>document.getElementById(id);
+function renderCalendar(){
+ $("calendar").innerHTML="";
+ surprises.forEach((s,i)=>{
+  const day=i+1, unlocked=testMode||(new Date().getMonth()===11&&new Date().getDate()>=day);
+  const b=document.createElement("button");b.className="door"+(!unlocked?" lock":"");b.innerHTML=`<span class="n">${String(day).padStart(2,"0")}</span><span class="e">${unlocked?s[0]:"🔒"}</span><small>${unlocked?"ABRIR":"PRONTO"}</small>`;
+  b.disabled=!unlocked;b.addEventListener("click",()=>openDay(i));$("calendar").appendChild(b);
+ });
+ $("progress").textContent=`${opened.size} de 24 sorpresas descubiertas`;
+}
+function openDay(i){
+ const s=surprises[i];opened.add(i);$("progress").textContent=`${opened.size} de 24 sorpresas descubiertas`;
+ $("modalEmoji").textContent=s[0];$("modalTitle").textContent=`Día ${i+1}: ${s[1]}`;$("modalMessage").textContent=s[2];
+ $("modalPhoto").src=s[3]||"";$("modalPhoto").style.display=s[3]?"block":"none";$("modal").classList.add("show");
+}
+function fillEditor(){
+ current=Number($("daySelect").value)||0;const s=surprises[current];
+ $("emoji").value=s[0];$("title").value=s[1];$("message").value=s[2];
+ $("editPreview").src=s[3]||"";$("editPreview").style.display=s[3]?"block":"none";
+}
+function saveCurrent(){
+ surprises[current]=[$("emoji").value.trim()||"🎁",$("title").value.trim()||"Una sorpresa",$("message").value,$("editPreview").dataset.data||surprises[current][3]||""];
+ $("status").textContent="¡Día guardado! Acuérdate de descargar el HTML al terminar. 💗";renderCalendar();
+}
+$("daySelect").innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">Día ${i+1}</option>`).join("");
+$("daySelect").addEventListener("change",()=>{saveCurrent();fillEditor();});
+$("photoInput").addEventListener("change",e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!file.type.startsWith("image/")){$("status").textContent="Elige un archivo de imagen, porfi.";return;}
+ const reader=new FileReader();reader.onload=()=>{
+  $("editPreview").src=reader.result;$("editPreview").dataset.data=reader.result;$("editPreview").style.display="block";
+  $("status").textContent="¡Foto agregada! Guarda el día para conservarla en tu edición. 📸";
+ };reader.readAsDataURL(file);
+});
+$("removePhoto").addEventListener("click",()=>{$("editPreview").src="";$("editPreview").dataset.data="";$("editPreview").style.display="none";surprises[current][3]="";$("status").textContent="Foto quitada de este día.";});
+$("saveDay").addEventListener("click",saveCurrent);
+$("editToggle").addEventListener("click",()=>{$("editor").classList.toggle("show");if($("editor").classList.contains("show")){$("editor").scrollIntoView({behavior:"smooth"});fillEditor();}});
+$("testToggle").addEventListener("click",e=>{testMode=!testMode;e.currentTarget.textContent=testMode?"🔓 Probar los 24 días":"🔒 Usar desbloqueo por fecha";renderCalendar();});
+$("export").addEventListener("click",()=>{
+ saveCurrent();
+ const source=document.documentElement.outerHTML;
+ const start=source.indexOf("/*CUSTOM_DATA_START*/"),end=source.indexOf("/*CUSTOM_DATA_END*/");
+ const updated=source.slice(0,start+"/*CUSTOM_DATA_START*/".length)+"\nlet surprises = "+JSON.stringify(surprises)+";\n"+source.slice(end);
+ const blob=new Blob([updated],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="calendario_juli_y_nicolas_con_fotos.html";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ $("status").textContent="¡Listo! Se descargó tu HTML con tus textos y fotos. Ese es el archivo que debes subir a GitHub. 🎀";
+});
+$("close").addEventListener("click",()=>$("modal").classList.remove("show"));
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").classList.remove("show")});
+renderCalendar();fillEditor();
+</script>
+</body>
+</html>
